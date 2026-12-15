@@ -23,14 +23,15 @@ export default function HomeScreen() {
 
         <View style={styles.hero}>
           {/* Custom glass plate — do NOT use overflow:hidden (clips glyphs). */}
-          <View style={styles.logoPlate}>
+          <View style={styles.logoPlate} testID="logo-plate" nativeID="logo-plate">
             <LinearGradient
               colors={['rgba(247,132,41,0.32)', 'rgba(247,132,41,0.06)', 'transparent']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.logoGlow}
+              pointerEvents="none"
             />
-            <View style={styles.logoFrame}>
+            <View style={styles.logoFrame} testID="logo-frame" nativeID="logo-frame">
               <Image
                 source={require('../../assets/bcr-logo.png')}
                 style={styles.logo}
@@ -108,8 +109,8 @@ const styles = StyleSheet.create({
     maxWidth: 720,
     alignSelf: 'center',
     marginBottom: 22,
-    paddingVertical: 40,
-    paddingHorizontal: 44,
+    paddingVertical: 48,
+    paddingHorizontal: 52,
     borderRadius: 24,
     borderWidth: 1,
     borderColor: 'rgba(247, 132, 41, 0.55)',
@@ -123,8 +124,8 @@ const styles = StyleSheet.create({
   },
   logoFrame: {
     width: '100%',
-    maxWidth: 560,
-    minHeight: 140,
+    maxWidth: 520,
+    minHeight: 150,
     aspectRatio: LOGO_ASPECT,
     alignSelf: 'center',
     justifyContent: 'center',
