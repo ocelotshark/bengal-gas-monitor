@@ -22,38 +22,59 @@ const LOGO_HEIGHT = 651;
 const LOGO_DISPLAY_WIDTH = 520;
 const LOGO_DISPLAY_HEIGHT = Math.round((LOGO_DISPLAY_WIDTH * LOGO_HEIGHT) / LOGO_WIDTH);
 
-const SHIMMER_TRAVEL = 820;
-const SHIMMER_DURATION_MS = 3200;
+/** One-way sweep; pause sits outside the timed pass. */
+const SHIMMER_TRAVEL = 780;
+const SHIMMER_PASS_MS = 5200;
+const SHIMMER_PAUSE_MS = 1400;
 
-function useBengalLogoContainFix() {
+function useBengalLogoWebStyles() {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
-    const id = 'bengal-logo-contain-fix';
+    const id = 'bengal-logo-web-styles';
     if (document.getElementById(id)) return;
     const style = document.createElement('style');
     style.id = id;
-    style.textContent =
-      'img[alt="BENGAL"]{object-fit:contain!important;object-position:center center!important;}';
+    // CSS transform-only shimmer on web → compositor 60fps; backdrop-filter stays static.
+    style.textContent = `
+img[alt="BENGAL"]{object-fit:contain!important;object-position:center center!important;}
+@keyframes bengal-logo-shimmer {
+  0% { transform: translate3d(-${SHIMMER_TRAVEL}px, 0, 0); }
+  78.8% { transform: translate3d(${SHIMMER_TRAVEL}px, 0, 0); }
+  100% { transform: translate3d(${SHIMMER_TRAVEL}px, 0, 0); }
+}
+#logo-plate .bengal-shimmer-band,
+#logo-plate #bengal-shimmer-band {
+  animation: bengal-logo-shimmer ${SHIMMER_PASS_MS + SHIMMER_PAUSE_MS}ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translate3d(-${SHIMMER_TRAVEL}px, 0, 0);
+}
+#logo-plate .bengal-shimmer-clip {
+  transform: translateZ(0);
+  contain: paint;
+}
+`;
     document.head.appendChild(style);
   }, []);
 }
 
-function useLogoPlateShimmer() {
+function useNativeLogoShimmer() {
   const progress = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
+    if (Platform.OS === 'web') return;
     const loop = Animated.loop(
       Animated.sequence([
         Animated.timing(progress, {
           toValue: 1,
-          duration: SHIMMER_DURATION_MS,
-          easing: Easing.inOut(Easing.quad),
+          duration: SHIMMER_PASS_MS,
+          easing: Easing.bezier(0.45, 0, 0.55, 1),
           useNativeDriver: true,
         }),
-        Animated.delay(900),
+        Animated.delay(SHIMMER_PAUSE_MS),
         Animated.timing(progress, {
           toValue: 0,
-          duration: 0,
+          duration: 1,
           useNativeDriver: true,
         }),
       ]),
@@ -62,17 +83,75 @@ function useLogoPlateShimmer() {
     return () => loop.stop();
   }, [progress]);
 
-  const translateX = progress.interpolate({
+  return progress.interpolate({
     inputRange: [0, 1],
     outputRange: [-SHIMMER_TRAVEL, SHIMMER_TRAVEL],
   });
+}
 
-  return translateX;
+function LogoShimmerBand() {
+  const translateX = useNativeLogoShimmer();
+
+  // Static skew wrapper + translateX-only animated child (native driver / CSS).
+  const band = (
+    <View style={styles.shimmerSkew} pointerEvents="none">
+      {Platform.OS === 'web' ? (
+        <View
+          style={styles.shimmerBand}
+          nativeID="bengal-shimmer-band"
+          {...({ className: 'bengal-shimmer-band' } as object)}
+        >
+          <LinearGradient
+            colors={[
+              'transparent',
+              'rgba(255,255,255,0.05)',
+              'rgba(247,132,41,0.32)',
+              'rgba(255,255,255,0.28)',
+              'rgba(247,132,41,0.2)',
+              'transparent',
+            ]}
+            locations={[0, 0.3, 0.45, 0.52, 0.62, 1]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </View>
+      ) : (
+        <Animated.View
+          style={[styles.shimmerBand, { transform: [{ translateX }] }]}
+        >
+          <LinearGradient
+            colors={[
+              'transparent',
+              'rgba(255,255,255,0.05)',
+              'rgba(247,132,41,0.32)',
+              'rgba(255,255,255,0.28)',
+              'rgba(247,132,41,0.2)',
+              'transparent',
+            ]}
+            locations={[0, 0.3, 0.45, 0.52, 0.62, 1]}
+            start={{ x: 0, y: 0.5 }}
+            end={{ x: 1, y: 0.5 }}
+            style={StyleSheet.absoluteFill}
+          />
+        </Animated.View>
+      )}
+    </View>
+  );
+
+  return (
+    <View
+      style={styles.shimmerClip}
+      pointerEvents="none"
+      {...(Platform.OS === 'web' ? ({ className: 'bengal-shimmer-clip' } as object) : null)}
+    >
+      {band}
+    </View>
+  );
 }
 
 export default function HomeScreen() {
-  useBengalLogoContainFix();
-  const shimmerX = useLogoPlateShimmer();
+  useBengalLogoWebStyles();
 
   return (
     <GlassBackground>
@@ -88,26 +167,7 @@ export default function HomeScreen() {
         <View style={styles.hero}>
           {/* Frosted clear plate — overflow visible so glyphs are never clipped. */}
           <View style={styles.logoPlate} testID="logo-plate" nativeID="logo-plate">
-            <View style={styles.shimmerClip} pointerEvents="none">
-              <Animated.View
-                style={[styles.shimmerBand, { transform: [{ translateX: shimmerX }, { rotate: '18deg' }] }]}
-              >
-                <LinearGradient
-                  colors={[
-                    'transparent',
-                    'rgba(255,255,255,0.04)',
-                    'rgba(247,132,41,0.28)',
-                    'rgba(255,255,255,0.22)',
-                    'rgba(247,132,41,0.18)',
-                    'transparent',
-                  ]}
-                  locations={[0, 0.28, 0.42, 0.5, 0.58, 1]}
-                  start={{ x: 0, y: 0.5 }}
-                  end={{ x: 1, y: 0.5 }}
-                  style={StyleSheet.absoluteFill}
-                />
-              </Animated.View>
-            </View>
+            <LogoShimmerBand />
             <Image
               source={require('../../assets/bcr-logo.png')}
               accessibilityLabel="BENGAL"
@@ -192,15 +252,15 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     borderWidth: 1,
     borderColor: 'rgba(247, 132, 41, 0.42)',
-    // Frosted clear — no orange fill gradient.
     backgroundColor: 'rgba(255, 255, 255, 0.07)',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'visible',
     ...(Platform.OS === 'web'
       ? ({
-          backdropFilter: 'blur(18px)',
-          WebkitBackdropFilter: 'blur(18px)',
+          // Static frost only — never animated (avoids per-frame blur cost).
+          backdropFilter: 'blur(14px)',
+          WebkitBackdropFilter: 'blur(14px)',
           boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(247,132,41,0.12)',
         } as object)
       : null),
@@ -214,13 +274,21 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     overflow: 'hidden',
   },
+  shimmerSkew: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
+    transform: [{ rotate: '18deg' }],
+  },
   shimmerBand: {
     position: 'absolute',
-    top: -40,
-    bottom: -40,
-    width: 140,
+    top: -48,
+    bottom: -48,
+    width: 72,
     left: '50%',
-    marginLeft: -70,
+    marginLeft: -36,
   },
   logo: {
     width: LOGO_DISPLAY_WIDTH,
