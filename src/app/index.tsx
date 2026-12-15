@@ -6,8 +6,10 @@ import { GlassCard } from '@/components/GlassCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { colors } from '@/theme/colors';
 
-/** Full BENGAL wordmark from PDF crop + padding (1928×515). */
-const LOGO_ASPECT = 1928 / 515;
+/** Full BENGAL wordmark from PDF crop + padding — keep in sync with assets/bcr-logo.png. */
+const LOGO_WIDTH = 2024;
+const LOGO_HEIGHT = 651;
+const LOGO_ASPECT = LOGO_WIDTH / LOGO_HEIGHT;
 
 export default function HomeScreen() {
   return (
