@@ -23,7 +23,7 @@ export default function HomeScreen() {
               source={require('../../assets/bcr-logo.png')}
               style={styles.logo}
               resizeMode="contain"
-              accessibilityLabel="Bengal Crane, Logistics, Transportation"
+              accessibilityLabel="BENGAL"
             />
           </View>
           <Text style={styles.subtitle}>Gas Monitor Issuance</Text>
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
   },
   logo: {
     width: '100%',
-    height: 110,
+    height: 72,
   },
   subtitle: {
     marginTop: 4,
