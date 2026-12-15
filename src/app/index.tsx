@@ -1,6 +1,7 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect } from 'react';
+import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GlassBackground } from '@/components/GlassBackground';
 import { GlassCard } from '@/components/GlassCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -9,9 +10,25 @@ import { colors } from '@/theme/colors';
 /** Full BENGAL wordmark from PDF crop + padding — keep in sync with assets/bcr-logo.png. */
 const LOGO_WIDTH = 2024;
 const LOGO_HEIGHT = 651;
-const LOGO_ASPECT = LOGO_WIDTH / LOGO_HEIGHT;
+const LOGO_DISPLAY_WIDTH = 520;
+const LOGO_DISPLAY_HEIGHT = Math.round((LOGO_DISPLAY_WIDTH * LOGO_HEIGHT) / LOGO_WIDTH);
+
+function useBengalLogoContainFix() {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
+    const id = 'bengal-logo-contain-fix';
+    if (document.getElementById(id)) return;
+    const style = document.createElement('style');
+    style.id = id;
+    style.textContent =
+      'img[alt="BENGAL"]{object-fit:contain!important;object-position:center center!important;}';
+    document.head.appendChild(style);
+  }, []);
+}
 
 export default function HomeScreen() {
+  useBengalLogoContainFix();
+
   return (
     <GlassBackground>
       <View style={styles.screen}>
@@ -24,7 +41,7 @@ export default function HomeScreen() {
         </Pressable>
 
         <View style={styles.hero}>
-          {/* Custom glass plate — do NOT use overflow:hidden (clips glyphs). */}
+          {/* Custom glass plate — overflow visible so glyphs are never clipped. */}
           <View style={styles.logoPlate} testID="logo-plate" nativeID="logo-plate">
             <LinearGradient
               colors={['rgba(247,132,41,0.32)', 'rgba(247,132,41,0.06)', 'transparent']}
@@ -33,17 +50,15 @@ export default function HomeScreen() {
               style={styles.logoGlow}
               pointerEvents="none"
             />
-            <View style={styles.logoFrame} testID="logo-frame" nativeID="logo-frame">
-              <Image
-                source={require('../../assets/bcr-logo.png')}
-                style={styles.logo}
-                resizeMode="contain"
-                accessibilityLabel="BENGAL"
-                // RN Web can force object-fit:fill when both width+height are set;
-                // keep width-driven aspect sizing so the full padded glyph renders.
-                {...({ objectFit: 'contain' } as object)}
-              />
-            </View>
+            <Image
+              source={require('../../assets/bcr-logo.png')}
+              accessibilityLabel="BENGAL"
+              resizeMode="contain"
+              style={[
+                styles.logo,
+                Platform.OS === 'web' ? ({ objectFit: 'contain' } as object) : null,
+              ]}
+            />
           </View>
 
           <Text style={styles.subtitle}>Gas Monitor Issuance</Text>
@@ -120,25 +135,18 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: 'rgba(247, 132, 41, 0.55)',
     backgroundColor: 'rgba(18, 42, 66, 0.55)',
-    // Critical: never clip the wordmark
+    alignItems: 'center',
+    justifyContent: 'center',
     overflow: 'visible',
   },
   logoGlow: {
     ...StyleSheet.absoluteFill,
     borderRadius: 24,
   },
-  logoFrame: {
-    width: '100%',
-    maxWidth: 520,
-    alignSelf: 'center',
-    justifyContent: 'center',
-    alignItems: 'center',
-    overflow: 'visible',
-  },
   logo: {
-    width: '100%',
-    aspectRatio: LOGO_ASPECT,
-    // Do not set height:'100%' — that makes RN Web use object-fit:fill and can clip.
+    width: LOGO_DISPLAY_WIDTH,
+    height: LOGO_DISPLAY_HEIGHT,
+    maxWidth: '100%',
   },
   subtitle: {
     marginTop: 4,
