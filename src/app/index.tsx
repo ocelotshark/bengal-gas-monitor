@@ -1,10 +1,9 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GlassBackground } from '@/components/GlassBackground';
 import { GlassCard } from '@/components/GlassCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
-import { colors, gradients } from '@/theme/colors';
+import { colors } from '@/theme/colors';
 
 export default function HomeScreen() {
   return (
@@ -19,14 +18,13 @@ export default function HomeScreen() {
         </Pressable>
 
         <View style={styles.hero}>
-          <View style={styles.brandRow} accessibilityLabel="Bengal Crane & Rigging">
-            <LinearGradient colors={[...gradients.accentButton]} style={styles.mark}>
-              <Text style={styles.markLetter}>B</Text>
-            </LinearGradient>
-            <View>
-              <Text style={styles.brandLockup}>BCR</Text>
-              <Text style={styles.brandLine}>Bengal Crane & Rigging</Text>
-            </View>
+          <View style={styles.logoPlate}>
+            <Image
+              source={require('../../assets/bcr-logo.png')}
+              style={styles.logo}
+              resizeMode="contain"
+              accessibilityLabel="Bengal Crane, Logistics, Transportation"
+            />
           </View>
           <Text style={styles.subtitle}>Gas Monitor Issuance</Text>
           <Text style={styles.tagline}>Issue, return, and export 4Gas monitor logs offline.</Text>
@@ -88,36 +86,22 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: 28,
   },
-  brandRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 16,
-    marginBottom: 14,
-  },
-  mark: {
-    width: 72,
-    height: 72,
-    borderRadius: 18,
-    backgroundColor: colors.accent,
+  logoPlate: {
+    backgroundColor: 'rgba(255, 255, 255, 0.96)',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.7)',
+    paddingHorizontal: 28,
+    paddingVertical: 18,
+    marginBottom: 18,
+    maxWidth: 560,
+    width: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
-  markLetter: {
-    color: colors.white,
-    fontSize: 40,
-    fontWeight: '900',
-  },
-  brandLockup: {
-    color: colors.white,
-    fontSize: 48,
-    fontWeight: '900',
-    letterSpacing: 1,
-  },
-  brandLine: {
-    color: colors.textMuted,
-    fontSize: 16,
-    fontWeight: '600',
-    marginTop: 2,
+  logo: {
+    width: '100%',
+    height: 110,
   },
   subtitle: {
     marginTop: 4,
