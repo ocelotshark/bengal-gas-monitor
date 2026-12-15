@@ -1,7 +1,16 @@
 import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
-import { useEffect } from 'react';
-import { Image, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { useEffect, useRef } from 'react';
+import {
+  Animated,
+  Easing,
+  Image,
+  Platform,
+  Pressable,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native';
 import { GlassBackground } from '@/components/GlassBackground';
 import { GlassCard } from '@/components/GlassCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
@@ -12,6 +21,9 @@ const LOGO_WIDTH = 2024;
 const LOGO_HEIGHT = 651;
 const LOGO_DISPLAY_WIDTH = 520;
 const LOGO_DISPLAY_HEIGHT = Math.round((LOGO_DISPLAY_WIDTH * LOGO_HEIGHT) / LOGO_WIDTH);
+
+const SHIMMER_TRAVEL = 820;
+const SHIMMER_DURATION_MS = 3200;
 
 function useBengalLogoContainFix() {
   useEffect(() => {
@@ -26,8 +38,41 @@ function useBengalLogoContainFix() {
   }, []);
 }
 
+function useLogoPlateShimmer() {
+  const progress = useRef(new Animated.Value(0)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(progress, {
+          toValue: 1,
+          duration: SHIMMER_DURATION_MS,
+          easing: Easing.inOut(Easing.quad),
+          useNativeDriver: true,
+        }),
+        Animated.delay(900),
+        Animated.timing(progress, {
+          toValue: 0,
+          duration: 0,
+          useNativeDriver: true,
+        }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [progress]);
+
+  const translateX = progress.interpolate({
+    inputRange: [0, 1],
+    outputRange: [-SHIMMER_TRAVEL, SHIMMER_TRAVEL],
+  });
+
+  return translateX;
+}
+
 export default function HomeScreen() {
   useBengalLogoContainFix();
+  const shimmerX = useLogoPlateShimmer();
 
   return (
     <GlassBackground>
@@ -41,15 +86,28 @@ export default function HomeScreen() {
         </Pressable>
 
         <View style={styles.hero}>
-          {/* Custom glass plate — overflow visible so glyphs are never clipped. */}
+          {/* Frosted clear plate — overflow visible so glyphs are never clipped. */}
           <View style={styles.logoPlate} testID="logo-plate" nativeID="logo-plate">
-            <LinearGradient
-              colors={['rgba(247,132,41,0.32)', 'rgba(247,132,41,0.06)', 'transparent']}
-              start={{ x: 0, y: 0 }}
-              end={{ x: 1, y: 1 }}
-              style={styles.logoGlow}
-              pointerEvents="none"
-            />
+            <View style={styles.shimmerClip} pointerEvents="none">
+              <Animated.View
+                style={[styles.shimmerBand, { transform: [{ translateX: shimmerX }, { rotate: '18deg' }] }]}
+              >
+                <LinearGradient
+                  colors={[
+                    'transparent',
+                    'rgba(255,255,255,0.04)',
+                    'rgba(247,132,41,0.28)',
+                    'rgba(255,255,255,0.22)',
+                    'rgba(247,132,41,0.18)',
+                    'transparent',
+                  ]}
+                  locations={[0, 0.28, 0.42, 0.5, 0.58, 1]}
+                  start={{ x: 0, y: 0.5 }}
+                  end={{ x: 1, y: 0.5 }}
+                  style={StyleSheet.absoluteFill}
+                />
+              </Animated.View>
+            </View>
             <Image
               source={require('../../assets/bcr-logo.png')}
               accessibilityLabel="BENGAL"
@@ -133,15 +191,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: 52,
     borderRadius: 24,
     borderWidth: 1,
-    borderColor: 'rgba(247, 132, 41, 0.55)',
-    backgroundColor: 'rgba(18, 42, 66, 0.55)',
+    borderColor: 'rgba(247, 132, 41, 0.42)',
+    // Frosted clear — no orange fill gradient.
+    backgroundColor: 'rgba(255, 255, 255, 0.07)',
     alignItems: 'center',
     justifyContent: 'center',
     overflow: 'visible',
+    ...(Platform.OS === 'web'
+      ? ({
+          backdropFilter: 'blur(18px)',
+          WebkitBackdropFilter: 'blur(18px)',
+          boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(247,132,41,0.12)',
+        } as object)
+      : null),
   },
-  logoGlow: {
-    ...StyleSheet.absoluteFill,
+  shimmerClip: {
+    position: 'absolute',
+    top: 0,
+    right: 0,
+    bottom: 0,
+    left: 0,
     borderRadius: 24,
+    overflow: 'hidden',
+  },
+  shimmerBand: {
+    position: 'absolute',
+    top: -40,
+    bottom: -40,
+    width: 140,
+    left: '50%',
+    marginLeft: -70,
   },
   logo: {
     width: LOGO_DISPLAY_WIDTH,
