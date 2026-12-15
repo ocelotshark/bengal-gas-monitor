@@ -73,7 +73,7 @@ export async function exportPdf(records: IssuanceRecord[], fileStem: string): Pr
       </style>
     </head>
     <body>
-      <h1>Bengal Crane &amp; Rigging</h1>
+      <h1>BENGAL</h1>
       <div class="sub">4Gas Monitor Issuance Log — ${escapeHtml(fileStem)}</div>
       <table>
         <thead>

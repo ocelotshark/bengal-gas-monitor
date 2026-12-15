@@ -4,7 +4,7 @@ Android tablet app (Expo / React Native) that digitizes Bengal Crane & Rigging�
 
 ## Features
 
-- **Home** — BCR branding, ISSUE / RETURN / LOGS, Settings gear
+- **Home** — BENGAL wordmark, ISSUE / RETURN / LOGS, Settings gear
 - **Issue** — asset # (NFC or type), date, location, optional job # / project, issuer & receiver memory, finger signature
 - **Return** — asset autocomplete, open-issue lookup, damage Y/N, comments, signature
 - **Logs** — Issued | Returned tabs, expandable filters, Excel / PDF export (filtered, selected, or all in tab)
