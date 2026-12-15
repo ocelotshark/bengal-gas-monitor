@@ -1,0 +1,54 @@
+{
+  "expo": {
+    "name": "Bengal Gas Monitor",
+    "slug": "bengal-gas-monitor",
+    "version": "1.0.0",
+    "orientation": "default",
+    "icon": "./assets/icon.png",
+    "scheme": "bengal-gas-monitor",
+    "userInterfaceStyle": "dark",
+    "newArchEnabled": true,
+    "splash": {
+      "image": "./assets/splash-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#0A1A2F"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "com.bengalcrane.gasmonitor"
+    },
+    "android": {
+      "package": "com.bengalcrane.gasmonitor",
+      "adaptiveIcon": {
+        "backgroundColor": "#0A1A2F",
+        "foregroundImage": "./assets/android-icon-foreground.png",
+        "backgroundImage": "./assets/android-icon-background.png",
+        "monochromeImage": "./assets/android-icon-monochrome.png"
+      },
+      "permissions": [
+        "android.permission.NFC"
+      ],
+      "predictiveBackGestureEnabled": false,
+      "softwareKeyboardLayoutMode": "resize",
+      "versionCode": 1
+    },
+    "web": {
+      "favicon": "./assets/favicon.png",
+      "bundler": "metro",
+      "name": "Bengal Gas Monitor"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-sqlite",
+      "expo-font",
+      [
+        "react-native-nfc-manager",
+        {
+          "nfcPermission": "Read asset numbers from monitor NFC tags",
+          "includeNdefEntitlement": false
+        }
+      ]
+    ],
+    "description": "Issue and return log for 4-gas monitors."
+  }
+}
