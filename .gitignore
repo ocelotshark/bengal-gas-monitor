@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+
+# built browser preview (published as an artifact, not committed)
+preview/
