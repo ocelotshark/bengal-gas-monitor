@@ -1,11 +1,12 @@
 import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Image, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
+import { Animated, Easing, Image, Platform, Pressable, ScrollView, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { CheckoutRow } from '@/components/CheckoutRow';
 import { Icon, type IconName } from '@/components/Icon';
 import { Background } from '@/components/Screen';
 import { getStats, listOpen, type Stats } from '@/db/checkouts';
+import { resetPreview } from '@/db/db';
 import { getOverdueDays } from '@/db/prefs';
 import type { Checkout } from '@/db/types';
 import { addDays, fmtDate, today } from '@/lib/dates';
@@ -107,6 +108,18 @@ export default function Home() {
             </View>
           )}
           <Text style={styles.date}>{fmtDate(today())}</Text>
+          {Platform.OS === 'web' ? (
+            <View style={styles.preview}>
+              <Icon name="desktop-outline" size={18} color={colors.textMuted} />
+              <Text style={styles.previewText}>
+                Browser preview with made-up sample data, saved in this browser only. NFC and finger signing need the
+                tablet app (sign with the mouse here).
+              </Text>
+              <Pressable onPress={resetPreview} style={({ pressed }) => [styles.previewBtn, pressed && { opacity: 0.6 }]}>
+                <Text style={styles.linkText}>Reset sample data</Text>
+              </Pressable>
+            </View>
+          ) : null}
         </ScrollView>
       </SafeAreaView>
     </Background>
@@ -247,4 +260,15 @@ const styles = StyleSheet.create({
   emptyTitle: { color: colors.text, fontSize: 19, fontWeight: '700' },
   emptyText: { color: colors.textMuted, fontSize: 15 },
   date: { color: colors.textDim, textAlign: 'center', fontSize: 13 },
+  preview: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+    padding: 14,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  previewText: { color: colors.textMuted, fontSize: 14, flex: 1 },
+  previewBtn: { padding: 8 },
 });

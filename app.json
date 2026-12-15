@@ -35,10 +35,16 @@
     "web": {
       "favicon": "./assets/favicon.png",
       "bundler": "metro",
-      "name": "Bengal Gas Monitor"
+      "name": "Bengal Gas Monitor",
+      "output": "single"
     },
     "plugins": [
-      "expo-router",
+      [
+        "expo-router",
+        {
+          "asyncRoutes": false
+        }
+      ],
       "expo-sqlite",
       "expo-font",
       [
