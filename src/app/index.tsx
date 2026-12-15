@@ -6,8 +6,8 @@ import { GlassCard } from '@/components/GlassCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { colors } from '@/theme/colors';
 
-/** Padded white BENGAL wordmark asset ratio (1832×367). */
-const LOGO_ASPECT = 1832 / 367;
+/** Padded white BENGAL wordmark asset ratio (1912×427). */
+const LOGO_ASPECT = 1912 / 427;
 
 export default function HomeScreen() {
   return (
