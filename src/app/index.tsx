@@ -39,6 +39,9 @@ export default function HomeScreen() {
                 style={styles.logo}
                 resizeMode="contain"
                 accessibilityLabel="BENGAL"
+                // RN Web can force object-fit:fill when both width+height are set;
+                // keep width-driven aspect sizing so the full padded glyph renders.
+                {...({ objectFit: 'contain' } as object)}
               />
             </View>
           </View>
@@ -127,15 +130,15 @@ const styles = StyleSheet.create({
   logoFrame: {
     width: '100%',
     maxWidth: 520,
-    minHeight: 150,
-    aspectRatio: LOGO_ASPECT,
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
+    overflow: 'visible',
   },
   logo: {
     width: '100%',
-    height: '100%',
+    aspectRatio: LOGO_ASPECT,
+    // Do not set height:'100%' — that makes RN Web use object-fit:fill and can clip.
   },
   subtitle: {
     marginTop: 4,
