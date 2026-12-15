@@ -1,4 +1,3 @@
-import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 import {
@@ -17,135 +16,146 @@ import { PrimaryButton } from '@/components/PrimaryButton';
 import { colors } from '@/theme/colors';
 
 /** Full BENGAL wordmark from PDF crop + padding — keep in sync with assets/bcr-logo.png. */
+const LOGO_SOURCE = require('../../assets/bcr-logo.png');
 const LOGO_WIDTH = 2024;
 const LOGO_HEIGHT = 651;
 const LOGO_DISPLAY_WIDTH = 520;
 const LOGO_DISPLAY_HEIGHT = Math.round((LOGO_DISPLAY_WIDTH * LOGO_HEIGHT) / LOGO_WIDTH);
 
-/** One-way sweep; pause sits outside the timed pass. */
-const SHIMMER_TRAVEL = 780;
-const SHIMMER_PASS_MS = 5200;
-const SHIMMER_PAUSE_MS = 1400;
+/** White → accent → white; ~3.5s each direction. */
+const BREATHE_HALF_MS = 3500;
 
 function useBengalLogoWebStyles() {
   useEffect(() => {
     if (Platform.OS !== 'web' || typeof document === 'undefined') return;
     const id = 'bengal-logo-web-styles';
-    if (document.getElementById(id)) return;
-    const style = document.createElement('style');
-    style.id = id;
-    // CSS transform-only shimmer on web → compositor 60fps; backdrop-filter stays static.
+    let style = document.getElementById(id) as HTMLStyleElement | null;
+    if (!style) {
+      style = document.createElement('style');
+      style.id = id;
+      document.head.appendChild(style);
+    }
+    // Opacity-only breathe on a masked accent layer (compositor-friendly).
     style.textContent = `
 img[alt="BENGAL"]{object-fit:contain!important;object-position:center center!important;}
-@keyframes bengal-logo-shimmer {
-  0% { transform: translate3d(-${SHIMMER_TRAVEL}px, 0, 0); }
-  78.8% { transform: translate3d(${SHIMMER_TRAVEL}px, 0, 0); }
-  100% { transform: translate3d(${SHIMMER_TRAVEL}px, 0, 0); }
+@keyframes bengal-logo-breathe {
+  0%, 100% { opacity: 0; }
+  50% { opacity: 1; }
 }
-#logo-plate .bengal-shimmer-band,
-#logo-plate #bengal-shimmer-band {
-  animation: bengal-logo-shimmer ${SHIMMER_PASS_MS + SHIMMER_PAUSE_MS}ms cubic-bezier(0.45, 0, 0.55, 1) infinite;
-  will-change: transform;
-  backface-visibility: hidden;
-  transform: translate3d(-${SHIMMER_TRAVEL}px, 0, 0);
-}
-#logo-plate .bengal-shimmer-clip {
-  transform: translateZ(0);
-  contain: paint;
+#logo-plate #bengal-breathe-tint,
+#logo-plate .bengal-breathe-tint {
+  background-color: ${colors.accent};
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  animation: bengal-logo-breathe ${BREATHE_HALF_MS * 2}ms ease-in-out infinite;
+  will-change: opacity;
+  pointer-events: none;
 }
 `;
-    document.head.appendChild(style);
   }, []);
 }
 
-function useNativeLogoShimmer() {
-  const progress = useRef(new Animated.Value(0)).current;
+function useBengalBreatheOpacity() {
+  const opacity = useRef(new Animated.Value(0)).current;
 
   useEffect(() => {
     if (Platform.OS === 'web') return;
     const loop = Animated.loop(
       Animated.sequence([
-        Animated.timing(progress, {
+        Animated.timing(opacity, {
           toValue: 1,
-          duration: SHIMMER_PASS_MS,
-          easing: Easing.bezier(0.45, 0, 0.55, 1),
+          duration: BREATHE_HALF_MS,
+          easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
-        Animated.delay(SHIMMER_PAUSE_MS),
-        Animated.timing(progress, {
+        Animated.timing(opacity, {
           toValue: 0,
-          duration: 1,
+          duration: BREATHE_HALF_MS,
+          easing: Easing.inOut(Easing.sin),
           useNativeDriver: true,
         }),
       ]),
     );
     loop.start();
     return () => loop.stop();
-  }, [progress]);
+  }, [opacity]);
 
-  return progress.interpolate({
-    inputRange: [0, 1],
-    outputRange: [-SHIMMER_TRAVEL, SHIMMER_TRAVEL],
-  });
+  return opacity;
 }
 
-function LogoShimmerBand() {
-  const translateX = useNativeLogoShimmer();
+function useWebBreatheMask() {
+  useEffect(() => {
+    if (Platform.OS !== 'web' || typeof document === 'undefined') return;
 
-  // Static skew wrapper + translateX-only animated child (native driver / CSS).
-  const band = (
-    <View style={styles.shimmerSkew} pointerEvents="none">
-      {Platform.OS === 'web' ? (
-        <View
-          style={styles.shimmerBand}
-          nativeID="bengal-shimmer-band"
-          {...({ className: 'bengal-shimmer-band' } as object)}
-        >
-          <LinearGradient
-            colors={[
-              'transparent',
-              'rgba(255,255,255,0.05)',
-              'rgba(247,132,41,0.32)',
-              'rgba(255,255,255,0.28)',
-              'rgba(247,132,41,0.2)',
-              'transparent',
-            ]}
-            locations={[0, 0.3, 0.45, 0.52, 0.62, 1]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={StyleSheet.absoluteFill}
-          />
-        </View>
-      ) : (
-        <Animated.View
-          style={[styles.shimmerBand, { transform: [{ translateX }] }]}
-        >
-          <LinearGradient
-            colors={[
-              'transparent',
-              'rgba(255,255,255,0.05)',
-              'rgba(247,132,41,0.32)',
-              'rgba(255,255,255,0.28)',
-              'rgba(247,132,41,0.2)',
-              'transparent',
-            ]}
-            locations={[0, 0.3, 0.45, 0.52, 0.62, 1]}
-            start={{ x: 0, y: 0.5 }}
-            end={{ x: 1, y: 0.5 }}
-            style={StyleSheet.absoluteFill}
-          />
-        </Animated.View>
-      )}
-    </View>
-  );
+    const applyMask = () => {
+      const img = document.querySelector(
+        'img[alt="BENGAL"]',
+      ) as HTMLImageElement | null;
+      const tint = document.getElementById('bengal-breathe-tint');
+      if (!img || !tint) return false;
+      const src = img.currentSrc || img.src;
+      if (!src) return false;
+      const url = `url("${src}")`;
+      tint.style.setProperty('-webkit-mask-image', url);
+      tint.style.setProperty('mask-image', url);
+      return true;
+    };
+
+    if (applyMask()) return;
+
+    const obs = new MutationObserver(() => {
+      if (applyMask()) obs.disconnect();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+
+    const imgPoll = window.setInterval(() => {
+      if (applyMask()) window.clearInterval(imgPoll);
+    }, 100);
+
+    return () => {
+      obs.disconnect();
+      window.clearInterval(imgPoll);
+    };
+  }, []);
+}
+
+function BengalBreatheLogo() {
+  const breatheOpacity = useBengalBreatheOpacity();
+  useWebBreatheMask();
 
   return (
-    <View
-      style={styles.shimmerClip}
-      pointerEvents="none"
-      {...(Platform.OS === 'web' ? ({ className: 'bengal-shimmer-clip' } as object) : null)}
-    >
-      {band}
+    <View style={styles.logoWrap}>
+      <Image
+        source={LOGO_SOURCE}
+        accessibilityLabel="BENGAL"
+        resizeMode="contain"
+        style={[
+          styles.logo,
+          Platform.OS === 'web' ? ({ objectFit: 'contain' } as object) : null,
+        ]}
+      />
+      {Platform.OS === 'web' ? (
+        <View
+          nativeID="bengal-breathe-tint"
+          pointerEvents="none"
+          style={styles.logoTint}
+          {...({ className: 'bengal-breathe-tint' } as object)}
+        />
+      ) : (
+        <Animated.Image
+          source={LOGO_SOURCE}
+          accessibilityElementsHidden
+          importantForAccessibility="no"
+          resizeMode="contain"
+          tintColor={colors.accent}
+          pointerEvents="none"
+          style={[styles.logo, styles.logoTint, { opacity: breatheOpacity }]}
+        />
+      )}
     </View>
   );
 }
@@ -165,18 +175,9 @@ export default function HomeScreen() {
         </Pressable>
 
         <View style={styles.hero}>
-          {/* Frosted clear plate — overflow visible so glyphs are never clipped. */}
+          {/* Frosted clear plate — static; letters breathe white ↔ accent. */}
           <View style={styles.logoPlate} testID="logo-plate" nativeID="logo-plate">
-            <LogoShimmerBand />
-            <Image
-              source={require('../../assets/bcr-logo.png')}
-              accessibilityLabel="BENGAL"
-              resizeMode="contain"
-              style={[
-                styles.logo,
-                Platform.OS === 'web' ? ({ objectFit: 'contain' } as object) : null,
-              ]}
-            />
+            <BengalBreatheLogo />
           </View>
 
           <Text style={styles.subtitle}>Gas Monitor Issuance</Text>
@@ -258,39 +259,28 @@ const styles = StyleSheet.create({
     overflow: 'visible',
     ...(Platform.OS === 'web'
       ? ({
-          // Static frost only — never animated (avoids per-frame blur cost).
           backdropFilter: 'blur(14px)',
           WebkitBackdropFilter: 'blur(14px)',
           boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.18), 0 0 0 1px rgba(247,132,41,0.12)',
         } as object)
       : null),
   },
-  shimmerClip: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    borderRadius: 24,
-    overflow: 'hidden',
-  },
-  shimmerSkew: {
-    position: 'absolute',
-    top: 0,
-    right: 0,
-    bottom: 0,
-    left: 0,
-    transform: [{ rotate: '18deg' }],
-  },
-  shimmerBand: {
-    position: 'absolute',
-    top: -48,
-    bottom: -48,
-    width: 72,
-    left: '50%',
-    marginLeft: -36,
+  logoWrap: {
+    width: LOGO_DISPLAY_WIDTH,
+    height: LOGO_DISPLAY_HEIGHT,
+    maxWidth: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   logo: {
+    width: LOGO_DISPLAY_WIDTH,
+    height: LOGO_DISPLAY_HEIGHT,
+    maxWidth: '100%',
+  },
+  logoTint: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
     width: LOGO_DISPLAY_WIDTH,
     height: LOGO_DISPLAY_HEIGHT,
     maxWidth: '100%',
