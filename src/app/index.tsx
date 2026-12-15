@@ -6,8 +6,8 @@ import { GlassCard } from '@/components/GlassCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { colors } from '@/theme/colors';
 
-/** Padded white BENGAL wordmark asset ratio (1875×411). */
-const LOGO_ASPECT = 1875 / 411;
+/** Full BENGAL wordmark from PDF crop + padding (1928×515). */
+const LOGO_ASPECT = 1928 / 515;
 
 export default function HomeScreen() {
   return (
@@ -22,9 +22,10 @@ export default function HomeScreen() {
         </Pressable>
 
         <View style={styles.hero}>
-          <GlassCard style={styles.logoCard}>
+          {/* Custom glass plate — do NOT use overflow:hidden (clips glyphs). */}
+          <View style={styles.logoPlate}>
             <LinearGradient
-              colors={['rgba(247,132,41,0.28)', 'rgba(247,132,41,0.05)', 'transparent']}
+              colors={['rgba(247,132,41,0.32)', 'rgba(247,132,41,0.06)', 'transparent']}
               start={{ x: 0, y: 0 }}
               end={{ x: 1, y: 1 }}
               style={styles.logoGlow}
@@ -37,7 +38,7 @@ export default function HomeScreen() {
                 accessibilityLabel="BENGAL"
               />
             </View>
-          </GlassCard>
+          </View>
 
           <Text style={styles.subtitle}>Gas Monitor Issuance</Text>
           <Text style={styles.tagline}>
@@ -102,25 +103,32 @@ const styles = StyleSheet.create({
     marginBottom: 28,
     width: '100%',
   },
-  logoCard: {
+  logoPlate: {
     width: '100%',
-    maxWidth: 680,
+    maxWidth: 720,
     alignSelf: 'center',
-    marginBottom: 20,
-    paddingVertical: 36,
-    paddingHorizontal: 48,
-    borderColor: 'rgba(247, 132, 41, 0.5)',
-    overflow: 'hidden',
+    marginBottom: 22,
+    paddingVertical: 40,
+    paddingHorizontal: 44,
+    borderRadius: 24,
+    borderWidth: 1,
+    borderColor: 'rgba(247, 132, 41, 0.55)',
+    backgroundColor: 'rgba(18, 42, 66, 0.55)',
+    // Critical: never clip the wordmark
+    overflow: 'visible',
   },
   logoGlow: {
     ...StyleSheet.absoluteFill,
+    borderRadius: 24,
   },
   logoFrame: {
-    width: '92%',
-    maxWidth: 520,
+    width: '100%',
+    maxWidth: 560,
+    minHeight: 140,
     aspectRatio: LOGO_ASPECT,
     alignSelf: 'center',
     justifyContent: 'center',
+    alignItems: 'center',
   },
   logo: {
     width: '100%',
