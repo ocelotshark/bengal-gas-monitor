@@ -6,8 +6,8 @@ import { GlassCard } from '@/components/GlassCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { colors } from '@/theme/colors';
 
-/** Padded white BENGAL wordmark asset ratio (1912×427). */
-const LOGO_ASPECT = 1912 / 427;
+/** Padded white BENGAL wordmark asset ratio (1875×411). */
+const LOGO_ASPECT = 1875 / 411;
 
 export default function HomeScreen() {
   return (
@@ -104,20 +104,20 @@ const styles = StyleSheet.create({
   },
   logoCard: {
     width: '100%',
-    maxWidth: 640,
+    maxWidth: 680,
     alignSelf: 'center',
     marginBottom: 20,
-    paddingVertical: 28,
-    paddingHorizontal: 36,
-    borderColor: 'rgba(247, 132, 41, 0.45)',
+    paddingVertical: 36,
+    paddingHorizontal: 48,
+    borderColor: 'rgba(247, 132, 41, 0.5)',
     overflow: 'hidden',
   },
   logoGlow: {
     ...StyleSheet.absoluteFill,
   },
   logoFrame: {
-    width: '100%',
-    maxWidth: 560,
+    width: '92%',
+    maxWidth: 520,
     aspectRatio: LOGO_ASPECT,
     alignSelf: 'center',
     justifyContent: 'center',
