@@ -1,9 +1,13 @@
+import { LinearGradient } from 'expo-linear-gradient';
 import { router } from 'expo-router';
 import { Image, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GlassBackground } from '@/components/GlassBackground';
 import { GlassCard } from '@/components/GlassCard';
 import { PrimaryButton } from '@/components/PrimaryButton';
 import { colors } from '@/theme/colors';
+
+/** Padded white BENGAL wordmark asset ratio (1832×367). */
+const LOGO_ASPECT = 1832 / 367;
 
 export default function HomeScreen() {
   return (
@@ -18,16 +22,27 @@ export default function HomeScreen() {
         </Pressable>
 
         <View style={styles.hero}>
-          <View style={styles.logoPlate}>
-            <Image
-              source={require('../../assets/bcr-logo.png')}
-              style={styles.logo}
-              resizeMode="contain"
-              accessibilityLabel="BENGAL"
+          <GlassCard style={styles.logoCard}>
+            <LinearGradient
+              colors={['rgba(247,132,41,0.28)', 'rgba(247,132,41,0.05)', 'transparent']}
+              start={{ x: 0, y: 0 }}
+              end={{ x: 1, y: 1 }}
+              style={styles.logoGlow}
             />
-          </View>
+            <View style={styles.logoFrame}>
+              <Image
+                source={require('../../assets/bcr-logo.png')}
+                style={styles.logo}
+                resizeMode="contain"
+                accessibilityLabel="BENGAL"
+              />
+            </View>
+          </GlassCard>
+
           <Text style={styles.subtitle}>Gas Monitor Issuance</Text>
-          <Text style={styles.tagline}>Issue, return, and export 4Gas monitor logs offline.</Text>
+          <Text style={styles.tagline}>
+            Issue, return, and export 4Gas monitor logs offline.
+          </Text>
         </View>
 
         <GlassCard style={styles.actions}>
@@ -85,23 +100,31 @@ const styles = StyleSheet.create({
   hero: {
     alignItems: 'center',
     marginBottom: 28,
-  },
-  logoPlate: {
-    backgroundColor: '#FFFFFF',
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: 'rgba(255, 255, 255, 0.85)',
-    paddingHorizontal: 32,
-    paddingVertical: 22,
-    marginBottom: 18,
-    maxWidth: 600,
     width: '100%',
-    alignItems: 'center',
+  },
+  logoCard: {
+    width: '100%',
+    maxWidth: 640,
+    alignSelf: 'center',
+    marginBottom: 20,
+    paddingVertical: 28,
+    paddingHorizontal: 36,
+    borderColor: 'rgba(247, 132, 41, 0.45)',
+    overflow: 'hidden',
+  },
+  logoGlow: {
+    ...StyleSheet.absoluteFill,
+  },
+  logoFrame: {
+    width: '100%',
+    maxWidth: 560,
+    aspectRatio: LOGO_ASPECT,
+    alignSelf: 'center',
     justifyContent: 'center',
   },
   logo: {
     width: '100%',
-    height: 88,
+    height: '100%',
   },
   subtitle: {
     marginTop: 4,
