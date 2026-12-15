@@ -8,8 +8,16 @@ import { colors } from '@/theme/colors';
 
 const SECTIONS = [
   { key: 'asset', title: 'Assets', hint: 'Gas monitor asset numbers' },
-  { key: 'issuer', title: 'Issuers', hint: 'People who issue monitors' },
-  { key: 'receiver', title: 'Receivers', hint: 'People who receive monitors' },
+  {
+    key: 'issuer',
+    title: 'RECEIVED BY',
+    hint: 'Staff who hand out or take returns (Issue/Return RECEIVED BY)',
+  },
+  {
+    key: 'receiver',
+    title: 'ISSUED TO',
+    hint: 'People who receive monitors and sign (Issue ISSUED TO)',
+  },
   { key: 'project', title: 'Projects', hint: 'Optional project names' },
 ] as const;
 

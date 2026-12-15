@@ -5,10 +5,10 @@ Android tablet app (Expo / React Native) that digitizes Bengal Crane & Rigging�
 ## Features
 
 - **Home** — BENGAL wordmark, ISSUE / RETURN / LOGS, Settings gear
-- **Issue** — asset # (NFC or type), date, location, optional job # / project, issuer & receiver memory, finger signature
-- **Return** — asset autocomplete, open-issue lookup, damage Y/N, comments, signature
+- **Issue** — asset # (NFC or type), date, location, optional job # / project, **RECEIVED BY** (staff) & **ISSUED TO** (person), ISSUED TO signature
+- **Return** — asset autocomplete, open-issue lookup, damage Y/N, comments, RECEIVED BY (staff), ISSUED TO signature
 - **Logs** — Issued | Returned tabs, expandable filters, Excel / PDF export (filtered, selected, or all in tab)
-- **Settings** — manage assets, issuers, receivers, projects (growing offline memory)
+- **Settings** — manage assets, RECEIVED BY, ISSUED TO, projects (growing offline memory)
 - **NFC** — chips store a number only; scan fills Asset ID
 - Offline-first local SQLite on the tablet
 

@@ -76,7 +76,7 @@ export default function IssueScreen() {
       return;
     }
     if (!signature) {
-      Alert.alert('Signature required', 'Have the receiver sign before saving.');
+      Alert.alert('Signature required', 'Have the ISSUED TO person sign before saving.');
       return;
     }
     setSaving(true);
@@ -151,22 +151,22 @@ export default function IssueScreen() {
               placeholder="Project name"
             />
             <AutocompleteField
-              label="Issued By"
+              label="RECEIVED BY"
               value={issuerName}
               onChangeText={setIssuerName}
               suggestions={issuers}
-              placeholder="Issuer name"
+              placeholder="Staff handing out the monitor"
               hint="Pick from memory or type a new name"
             />
             <AutocompleteField
-              label="Received By"
+              label="ISSUED TO"
               value={receiverName}
               onChangeText={setReceiverName}
               suggestions={receivers}
-              placeholder="Receiver name"
+              placeholder="Person receiving the monitor"
             />
             <SignaturePad
-              label="Receiver Signature"
+              label="ISSUED TO Signature"
               value={signature}
               onChange={setSignature}
             />

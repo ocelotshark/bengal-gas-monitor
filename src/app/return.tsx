@@ -44,12 +44,13 @@ export default function ReturnScreen() {
   const [saving, setSaving] = useState(false);
 
   const refreshSuggestions = useCallback(async (q: string) => {
-    const [assets, recv] = await Promise.all([
+    // Return RECEIVED BY is staff (same memory as Issue RECEIVED BY / issuer).
+    const [assets, staff] = await Promise.all([
       searchAssetSuggestions(q),
-      listMemory('receiver'),
+      listMemory('issuer'),
     ]);
     setAssetSuggestions(assets);
-    setReceivers(recv.map((r) => r.value));
+    setReceivers(staff.map((r) => r.value));
   }, []);
 
   useEffect(() => {
@@ -104,7 +105,7 @@ export default function ReturnScreen() {
       return;
     }
     if (!signature) {
-      Alert.alert('Signature required', 'Capture a return signature before saving.');
+      Alert.alert('Signature required', 'Have the ISSUED TO person sign before saving.');
       return;
     }
     setSaving(true);
@@ -151,8 +152,8 @@ export default function ReturnScreen() {
             {openIssue ? (
               <View style={styles.summary}>
                 <Text style={styles.summaryTitle}>Open issue</Text>
-                <Text style={styles.summaryLine}>Issuer: {openIssue.issuer_name}</Text>
-                <Text style={styles.summaryLine}>Receiver: {openIssue.receiver_name}</Text>
+                <Text style={styles.summaryLine}>RECEIVED BY: {openIssue.issuer_name}</Text>
+                <Text style={styles.summaryLine}>ISSUED TO: {openIssue.receiver_name}</Text>
                 <Text style={styles.summaryLine}>
                   Job / Project: {openIssue.job_number || '—'} / {openIssue.project_name || '—'}
                 </Text>
@@ -176,13 +177,18 @@ export default function ReturnScreen() {
               style={{ minHeight: 80, textAlignVertical: 'top' }}
             />
             <AutocompleteField
-              label="Received By (Return)"
+              label="RECEIVED BY"
               value={receiverName}
               onChangeText={setReceiverName}
               suggestions={receivers}
-              placeholder="Who is taking the return"
+              placeholder="Staff taking the return"
+              hint="Same role as Issue RECEIVED BY"
             />
-            <SignaturePad label="Return Signature" value={signature} onChange={setSignature} />
+            <SignaturePad
+              label="ISSUED TO Signature"
+              value={signature}
+              onChange={setSignature}
+            />
             <PrimaryButton
               label={saving ? 'Saving…' : 'Save Return'}
               onPress={onSave}

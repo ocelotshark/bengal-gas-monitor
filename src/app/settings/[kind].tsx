@@ -21,8 +21,8 @@ import { shared } from '@/theme/styles';
 
 const LABELS: Record<MemoryKind, string> = {
   asset: 'Assets',
-  issuer: 'Issuers',
-  receiver: 'Receivers',
+  issuer: 'RECEIVED BY',
+  receiver: 'ISSUED TO',
   project: 'Projects',
 };
 

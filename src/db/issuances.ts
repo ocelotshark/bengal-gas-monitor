@@ -77,7 +77,7 @@ export async function createIssue(input: CreateIssueInput): Promise<number> {
   const issuerName = input.issuerName.trim();
   const receiverName = input.receiverName.trim();
   if (!assetId || !location || !issuerName || !receiverName || !input.issueSignature) {
-    throw new Error('Asset #, location, issuer, receiver, and signature are required');
+    throw new Error('Asset #, location, RECEIVED BY, ISSUED TO, and signature are required');
   }
 
   const db = await getDatabase();
@@ -120,7 +120,7 @@ export async function createIssue(input: CreateIssueInput): Promise<number> {
 
 export async function completeReturn(input: CompleteReturnInput): Promise<void> {
   if (!input.returnReceiverName.trim() || !input.returnSignature) {
-    throw new Error('Return receiver and signature are required');
+    throw new Error('RECEIVED BY and ISSUED TO signature are required for return');
   }
   const db = await getDatabase();
   const existing = await db.getFirstAsync<IssuanceRecord>(
@@ -148,7 +148,8 @@ export async function completeReturn(input: CompleteReturnInput): Promise<void> 
     input.issuanceId
   );
 
-  await rememberValue('receiver', input.returnReceiverName);
+  // Return RECEIVED BY is staff — same memory kind as Issue RECEIVED BY (issuer).
+  await rememberValue('issuer', input.returnReceiverName);
   await rememberValue('asset', existing.asset_id);
 }
 

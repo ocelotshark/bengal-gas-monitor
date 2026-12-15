@@ -13,12 +13,12 @@ function rowsFromRecords(records: IssuanceRecord[]) {
     'Job #': r.job_number ?? '',
     Project: r.project_name ?? '',
     'Date Issued': formatDisplayDate(r.issued_at),
-    'Issued By': r.issuer_name,
-    'Received By (Issue)': r.receiver_name,
+    'RECEIVED BY': r.issuer_name,
+    'ISSUED TO': r.receiver_name,
     'Date Returned': formatDisplayDate(r.returned_at),
     Damage: r.returned_at == null ? '' : r.damaged ? 'Y' : 'N',
     Comments: r.comments ?? '',
-    'Received By (Return)': r.return_receiver_name ?? '',
+    'RECEIVED BY (Return)': r.return_receiver_name ?? '',
     Status: r.returned_at ? 'Returned' : 'Issued',
   }));
 }
@@ -48,8 +48,8 @@ export async function exportPdf(records: IssuanceRecord[], fileStem: string): Pr
         <td>${escapeHtml(String(r['Job #']))}</td>
         <td>${escapeHtml(String(r.Project))}</td>
         <td>${escapeHtml(String(r['Date Issued']))}</td>
-        <td>${escapeHtml(String(r['Issued By']))}</td>
-        <td>${escapeHtml(String(r['Received By (Issue)']))}</td>
+        <td>${escapeHtml(String(r['RECEIVED BY']))}</td>
+        <td>${escapeHtml(String(r['ISSUED TO']))}</td>
         <td>${escapeHtml(String(r['Date Returned']))}</td>
         <td>${escapeHtml(String(r.Damage))}</td>
         <td>${escapeHtml(String(r.Comments))}</td>
@@ -79,7 +79,7 @@ export async function exportPdf(records: IssuanceRecord[], fileStem: string): Pr
         <thead>
           <tr>
             <th>#</th><th>Asset</th><th>Site</th><th>Job</th><th>Project</th>
-            <th>Issued</th><th>Issuer</th><th>Receiver</th><th>Returned</th>
+            <th>Issued</th><th>RECEIVED BY</th><th>ISSUED TO</th><th>Returned</th>
             <th>Dmg</th><th>Comments</th><th>Status</th>
           </tr>
         </thead>

@@ -109,12 +109,12 @@ export default function LogsScreen() {
           {filterOpen ? (
             <View>
               <FormField
-                label="Receiver"
+                label="ISSUED TO"
                 value={filter.receiver ?? ''}
                 onChangeText={(receiver) => setFilter((f) => ({ ...f, receiver }))}
               />
               <FormField
-                label="Issuer"
+                label="RECEIVED BY"
                 value={filter.issuer ?? ''}
                 onChangeText={(issuer) => setFilter((f) => ({ ...f, issuer }))}
               />
@@ -226,7 +226,7 @@ export default function LogsScreen() {
                   {formatDisplayDate(r.issued_at)} · {r.location}
                 </Text>
                 <Text style={styles.rowMeta}>
-                  Issuer {r.issuer_name} → {r.receiver_name}
+                  RECEIVED BY {r.issuer_name} → ISSUED TO {r.receiver_name}
                 </Text>
                 {r.returned_at ? (
                   <Text style={styles.rowMeta}>
