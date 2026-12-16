@@ -3,6 +3,7 @@ import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { Card } from '@/components/Card';
+import { HoldButton } from '@/components/HoldButton';
 import { Icon } from '@/components/Icon';
 import { Screen } from '@/components/Screen';
 import { listCounts } from '@/db/lists';
@@ -80,6 +81,8 @@ export default function SettingsScreen() {
           </Text>
           <Text style={styles.version}>Bengal Gas Monitor Log · version {Constants.expoConfig?.version ?? '1.0.0'}</Text>
         </Card>
+
+        <HoldButton label="TJ" hint="Hold for 3 seconds" onDone={() => router.push('/tj')} />
       </View>
     </Screen>
   );
