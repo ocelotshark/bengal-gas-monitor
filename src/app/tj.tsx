@@ -1,3 +1,4 @@
+import { createAudioPlayer, type AudioPlayer } from 'expo-audio';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useEffect, useRef, useState } from 'react';
 import { Animated, Easing, Image, Pressable, StyleSheet, Text, useWindowDimensions, View } from 'react-native';
@@ -12,7 +13,7 @@ import { colors, radius, TOUCH } from '@/theme';
  * mouth is drawn on top in two pieces so it can flap open on every syllable.
  */
 
-const BEAT = 470; // ms — roughly 128 bpm
+const BEAT = 60000 / 128; // ms — 128 bpm, matches the beat loop
 
 type Art = {
   body: number;
@@ -43,9 +44,91 @@ const JIMMY: Art = {
 
 // What each one says, one mouth flap per piece.
 const TIMMY_LINE = ['TIM', 'MY ', 'SAF-', 'SAF-', 'SAFE', 'TY'];
-const JIMMY_LINE = ['AI ', 'THIS, ', 'AI ', 'THAT, ', 'AI ', 'AI ', 'AI'];
+const JIMMY_LINE = ['AI ', 'SHIT, ', 'AI ', 'AI, ', 'SU', 'PA ', 'HACK', 'ER'];
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// All sounds are synthesized (see assets/tj/sfx), so there's nothing licensed in here.
+const SFX = {
+  beat: require('../../assets/tj/sfx/beat.wav'),
+  airhorn: require('../../assets/tj/sfx/airhorn.wav'),
+  boing: require('../../assets/tj/sfx/boing.wav'),
+  timmy: [
+    require('../../assets/tj/sfx/timmy-1.wav'),
+    require('../../assets/tj/sfx/timmy-2.wav'),
+    require('../../assets/tj/sfx/timmy-3.wav'),
+  ],
+  jimmy: [
+    require('../../assets/tj/sfx/jimmy-1.wav'),
+    require('../../assets/tj/sfx/jimmy-2.wav'),
+    require('../../assets/tj/sfx/jimmy-3.wav'),
+  ],
+};
+
+/** Loads every sound once; play() restarts a clip from the top. */
+function useSounds(muted: boolean) {
+  const ref = useRef<{
+    beat: AudioPlayer;
+    airhorn: AudioPlayer;
+    boing: AudioPlayer;
+    timmy: AudioPlayer[];
+    jimmy: AudioPlayer[];
+  } | null>(null);
+  const mutedRef = useRef(muted);
+  mutedRef.current = muted;
+
+  useEffect(() => {
+    try {
+      const all = {
+        beat: createAudioPlayer(SFX.beat),
+        airhorn: createAudioPlayer(SFX.airhorn),
+        boing: createAudioPlayer(SFX.boing),
+        timmy: SFX.timmy.map((s) => createAudioPlayer(s)),
+        jimmy: SFX.jimmy.map((s) => createAudioPlayer(s)),
+      };
+      all.beat.loop = true;
+      all.beat.volume = 0.7;
+      all.boing.volume = 0.8;
+      ref.current = all;
+      all.airhorn.play();
+      all.beat.play();
+    } catch {
+      // No audio on this device — the dance goes on silently.
+    }
+    return () => {
+      const all = ref.current;
+      ref.current = null;
+      if (!all) return;
+      for (const p of [all.beat, all.airhorn, all.boing, ...all.timmy, ...all.jimmy]) {
+        try {
+          p.pause();
+          p.remove();
+        } catch {
+          // already gone
+        }
+      }
+    };
+  }, []);
+
+  useEffect(() => {
+    const all = ref.current;
+    if (!all) return;
+    for (const p of [all.beat, all.airhorn, all.boing, ...all.timmy, ...all.jimmy]) p.muted = muted;
+  }, [muted]);
+
+  return {
+    hit(p: AudioPlayer | undefined) {
+      if (!p || mutedRef.current) return;
+      try {
+        p.seekTo(0).catch(() => undefined);
+        p.play();
+      } catch {
+        // ignore
+      }
+    },
+    get: () => ref.current,
+  };
+}
 
 export default function TJScreen() {
   const { width, height } = useWindowDimensions();
@@ -57,6 +140,24 @@ export default function TJScreen() {
   const [timmySaid, setTimmySaid] = useState('');
   const [jimmySaid, setJimmySaid] = useState('');
   const [speaker, setSpeaker] = useState<'timmy' | 'jimmy' | null>(null);
+  const [muted, setMuted] = useState(false);
+  const sounds = useSounds(muted);
+  const soundsRef = useRef(sounds);
+  soundsRef.current = sounds;
+
+  // Boing on Timmy's wheelie (beat 5¼ of every 8-beat phrase, in step with WheelchairDance).
+  useEffect(() => {
+    let every: ReturnType<typeof setInterval> | undefined;
+    const first = setTimeout(() => {
+      const boing = () => soundsRef.current.hit(soundsRef.current.get()?.boing);
+      boing();
+      every = setInterval(boing, BEAT * 8);
+    }, BEAT * 5.25);
+    return () => {
+      clearTimeout(first);
+      if (every) clearInterval(every);
+    };
+  }, []);
 
   // Talking loop: Timmy, then Jimmy, then again.
   useEffect(() => {
@@ -68,12 +169,14 @@ export default function TJScreen() {
           Animated.timing(v, { toValue: 0, duration: long ? 170 : 120, easing: Easing.in(Easing.quad), useNativeDriver: true }),
         ]).start(() => done())
       );
-    const say = async (line: string[], v: Animated.Value, set: (s: string) => void) => {
+    const say = async (who: 'timmy' | 'jimmy', line: string[], v: Animated.Value, set: (s: string) => void) => {
       let text = '';
-      for (const piece of line) {
+      for (const [i, piece] of line.entries()) {
         if (!live) return;
         text += piece;
         set(text);
+        const s = soundsRef.current;
+        s.hit(s.get()?.[who][i % 3]);
         await flap(v, piece.length > 3);
         await wait(60);
       }
@@ -84,11 +187,11 @@ export default function TJScreen() {
         setTimmySaid('');
         setJimmySaid('');
         setSpeaker('timmy');
-        await say(TIMMY_LINE, timmyMouth, setTimmySaid);
+        await say('timmy', TIMMY_LINE, timmyMouth, setTimmySaid);
         await wait(700);
         if (!live) return;
         setSpeaker('jimmy');
-        await say(JIMMY_LINE, jimmyMouth, setJimmySaid);
+        await say('jimmy', JIMMY_LINE, jimmyMouth, setJimmySaid);
         await wait(700);
         setSpeaker(null);
         await wait(1500);
@@ -114,6 +217,14 @@ export default function TJScreen() {
             style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}
           >
             <Icon name="chevron-back" size={28} />
+          </Pressable>
+          <Pressable
+            accessibilityRole="button"
+            accessibilityLabel={muted ? 'Sound on' : 'Mute'}
+            onPress={() => setMuted((m) => !m)}
+            style={({ pressed }) => [styles.back, pressed && { opacity: 0.6 }]}
+          >
+            <Icon name={muted ? 'volume-mute' : 'volume-high'} size={26} />
           </Pressable>
         </View>
 
@@ -357,7 +468,7 @@ const styles = StyleSheet.create({
     borderTopWidth: 2,
     borderTopColor: 'rgba(247,132,41,0.35)',
   },
-  header: { paddingHorizontal: 24, paddingTop: 12 },
+  header: { paddingHorizontal: 24, paddingTop: 12, flexDirection: 'row', justifyContent: 'space-between' },
   back: {
     width: TOUCH,
     height: TOUCH,

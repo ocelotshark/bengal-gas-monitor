@@ -3,7 +3,7 @@ import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-nativ
 import { colors, radius } from '@/theme';
 
 /** A button that only fires after being held down for `ms`. A bar fills while held. */
-export function HoldButton({ label, hint, ms = 3000, onDone }: { label: string; hint?: string; ms?: number; onDone: () => void }) {
+export function HoldButton({ label, ms = 3000, onDone }: { label: string; ms?: number; onDone: () => void }) {
   const progress = useRef(new Animated.Value(0)).current;
   const anim = useRef<Animated.CompositeAnimation | null>(null);
 
@@ -27,7 +27,6 @@ export function HoldButton({ label, hint, ms = 3000, onDone }: { label: string; 
       <Pressable
         accessibilityRole="button"
         accessibilityLabel={label}
-        accessibilityHint={hint}
         onPressIn={start}
         onPressOut={cancel}
         style={styles.btn}
@@ -37,7 +36,6 @@ export function HoldButton({ label, hint, ms = 3000, onDone }: { label: string; 
         />
         <Text style={styles.label}>{label}</Text>
       </Pressable>
-      {hint ? <Text style={styles.hint}>{hint}</Text> : null}
     </View>
   );
 }
@@ -57,5 +55,4 @@ const styles = StyleSheet.create({
   },
   fill: { position: 'absolute', left: 0, top: 0, bottom: 0, backgroundColor: colors.accent },
   label: { color: colors.text, fontSize: 20, fontWeight: '900', letterSpacing: 2 },
-  hint: { color: colors.textDim, fontSize: 12 },
 });

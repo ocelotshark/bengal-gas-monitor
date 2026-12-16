@@ -82,7 +82,7 @@ export default function SettingsScreen() {
           <Text style={styles.version}>Bengal Gas Monitor Log · version {Constants.expoConfig?.version ?? '1.0.0'}</Text>
         </Card>
 
-        <HoldButton label="TJ" hint="Hold for 3 seconds" onDone={() => router.push('/tj')} />
+        <HoldButton label="TJ" onDone={() => router.push('/tj')} />
       </View>
     </Screen>
   );
